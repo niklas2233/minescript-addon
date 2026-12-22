@@ -5,9 +5,10 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,24 +35,30 @@ public class MinescriptAlert {
 			if (chat && mc.player != null) run("chat line", () -> Compat.chat(mc).addClientSystemMessage(Component.literal(text)));
 			if (flash && !mc.getWindow().isFocused()) run("window flash", () -> flash(mc.getWindow().handle()));
 			if (sound) run("sound", () -> {
-				SoundEvent event = soundEvent(mc, soundId);
+				Identifier id = soundId(mc, soundId);
 				// ponytail: repeat capped at 20 so a typo can't ring for minutes
 				for (int i = 0; i < Math.clamp(repeat, 1, 20); i++) {
 					CompletableFuture.delayedExecutor(500L * i, TimeUnit.MILLISECONDS).execute(() -> mc.execute(() -> run("sound",
-							() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(event, (float) pitch, (float) volume)))));
+							() -> mc.getSoundManager().play(uiSound(id, (float) volume, (float) pitch)))));
 				}
 			});
 		});
 	}
 
 	/** The sound for id, or the bell (with a warning) if id is invalid or no sound (incl. resource packs) has it. */
-	private static SoundEvent soundEvent(Minecraft mc, String soundId) {
+	private static Identifier soundId(Minecraft mc, String soundId) {
 		Identifier id = Identifier.tryParse(soundId);
 		if (id == null || mc.getSoundManager().getSoundEvent(id) == null) {
 			LOG.warn("Unknown sound {}, playing {} instead", soundId, DEFAULT_SOUND);
 			id = Identifier.parse(DEFAULT_SOUND);
 		}
-		return SoundEvent.createVariableRangeEvent(id);
+		return id;
+	}
+
+	/** What SimpleSoundInstance.forUI does; its SoundEvent parameter became a Holder in 26.4, this constructor stayed. */
+	private static SoundInstance uiSound(Identifier id, float volume, float pitch) {
+		return new SimpleSoundInstance(id, SoundSource.UI, volume, pitch, SoundInstance.createUnseededRandom(), false, 0,
+				SoundInstance.Attenuation.NONE, 0, 0, 0, true);
 	}
 
 	// Minecraft.getToastManager() in 26.1, Gui.toastManager() in 26.2+.
@@ -68,7 +75,7 @@ public class MinescriptAlert {
 		return (ToastManager) m.invoke(m.getDeclaringClass() == Gui.class ? mc.gui : mc);
 	}
 
-	// 26.1-26.2 run on GLFW, 26.3 on SDL; each ships only its own LWJGL module. Looked up without initializing.
+	// 26.1-26.2 run on GLFW, 26.3+ on SDL; each ships only its own LWJGL module. Looked up without initializing.
 	static Method flashMethod() throws ReflectiveOperationException {
 		var loader = MinescriptAlert.class.getClassLoader();
 		try {

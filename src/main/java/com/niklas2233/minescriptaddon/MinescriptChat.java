@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Records every chat line (server chat, game messages, action bar, and lines other client mods add) for
@@ -154,7 +153,7 @@ public class MinescriptChat implements ClientModInitializer {
 	static String formatted(Component c) {
 		var sb = new StringBuilder();
 		String[] prev = {""};
-		c.visit((style, text) -> {
+		Compat.visit(c, (style, text) -> {
 			String codes = codes(style);
 			if (!codes.equals(prev[0])) {
 				if (!prev[0].isEmpty()) sb.append("§r");
@@ -162,8 +161,7 @@ public class MinescriptChat implements ClientModInitializer {
 				prev[0] = codes;
 			}
 			sb.append(text);
-			return Optional.empty();
-		}, Style.EMPTY);
+		});
 		return sb.toString();
 	}
 
@@ -185,7 +183,7 @@ public class MinescriptChat implements ClientModInitializer {
 	static List<ChatLog.Click> clicks(Component c) {
 		var out = new ArrayList<ChatLog.Click>();
 		ClickEvent[] last = {null};
-		c.visit((style, text) -> {
+		Compat.visit(c, (style, text) -> {
 			ClickEvent e = style.getClickEvent();
 			if (e != null && !e.equals(last[0])) {
 				switch (e) {
@@ -196,8 +194,7 @@ public class MinescriptChat implements ClientModInitializer {
 				}
 			}
 			last[0] = e;
-			return Optional.empty();
-		}, Style.EMPTY);
+		});
 		return out;
 	}
 

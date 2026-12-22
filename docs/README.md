@@ -1,4 +1,4 @@
-## Minescript Addon v1.0.1 docs
+## Minescript Addon v1.0.2 docs
 
 Table of contents:
 
@@ -29,7 +29,7 @@ Table of contents:
 Minescript Addon is a Fabric client mod for Minecraft **26.1 – 26.x**. It requires:
 
 - Fabric Loader and **Fabric API**
-- **Minescript 5.0** for your Minecraft version
+- **Minescript 5.0 or newer** for your Minecraft version
 
 Download `minescriptaddon-<version>.jar` from
 [Releases](https://github.com/niklas2233/minescript-addon/releases) and put it in the **mods** folder

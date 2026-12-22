@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Every chat-box line goes through the private addMessage in 26.1–26.3 (addClientSystemMessage,
+ * Every chat-box line goes through the private addMessage in 26.1–26.4 (addClientSystemMessage,
  * addServerSystemMessage and addPlayerMessage all call it), so lines other mods add are caught here.
  */
 @Mixin(ChatComponent.class)

@@ -6,7 +6,6 @@ import java.lang.invoke.MethodType;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /** The reflective lookups that differ between 26.x versions resolve against the version CI builds for. */
 class VersionCompatTest {
@@ -34,12 +33,20 @@ class VersionCompatTest {
 		assertDoesNotThrow(() -> MinescriptWorldEvents.COUNT); // getX()... up to 26.2, x()... (record) in 26.3
 	}
 
+	/** The HUD layer implements whichever extractRenderState this version's HudElement declares. */
+	@Test
+	void hudLayerImplementsHudElement() {
+		for (var m : net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement.class.getMethods()) {
+			if (!java.lang.reflect.Modifier.isAbstract(m.getModifiers())) continue;
+			var impl = assertDoesNotThrow(() -> MinescriptHud.Layer.class.getMethod(m.getName(), m.getParameterTypes()));
+			assertEquals(MinescriptHud.Layer.class, impl.getDeclaringClass());
+		}
+	}
+
 	@Test
 	void inputLookupsResolve() {
 		assertEquals(MethodType.methodType(boolean.class, com.mojang.blaze3d.platform.Window.class, int.class),
 				MinescriptInputs.IS_KEY_DOWN.type());
-		assertNotEquals(-1, MinescriptInputs.LEFT);
-		assertNotEquals(-1, MinescriptInputs.RIGHT);
-		assertNotEquals(-1, MinescriptInputs.MIDDLE);
+		assertDoesNotThrow(Compat::mouseStateMethod);
 	}
 }

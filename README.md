@@ -1,6 +1,6 @@
 # Minescript Addon
 
-Fabric client mod for Minecraft 26.1–26.x that gives [Minescript](https://minescript.net) 5.0 scripts:
+Fabric client mod for Minecraft 26.1–26.x that gives [Minescript](https://minescript.net) 5.0+ scripts:
 
 - **`hud`**: draw text, boxes and items on the HUD.
 - **`chat`**: read every chat line, including the action bar and lines other client mods add, with click actions.
@@ -329,7 +329,7 @@ Both report in chat whether each step worked, or the exception it raised.
 
 ```
 ./gradlew build            # -> build/libs/minescriptaddon-<version>.jar  (Java 25), runs the JUnit tests
-./gradlew build -Pminecraft_version=26.3 -Pfabric_api_version=0.165.2+26.3   # check another version
+./gradlew build -Pminecraft_version=26.4.1 -Pfabric_api_version=0.170.1+26.4.1   # check another version
 ```
 
 ## Tests & releases

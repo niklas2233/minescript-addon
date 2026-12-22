@@ -45,6 +45,8 @@ jobs:
             26.1.2
             26.2
             26.3
+            26.4
+            26.4.1
           java: 25
           dependencies: |
             fabric-api(required)

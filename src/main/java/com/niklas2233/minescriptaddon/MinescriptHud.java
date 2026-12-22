@@ -2,8 +2,10 @@ package com.niklas2233.minescriptaddon;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,9 +33,23 @@ public class MinescriptHud implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("minescriptaddon", "elements"),
-				(g, delta) -> elements.forEachLive(System.nanoTime(), e -> e.accept(g)));
+				new Layer(g -> elements.forEachLive(System.nanoTime(), e -> e.accept(g))));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
 		installPythonModules();
+	}
+
+	/**
+	 * HudElement.extractRenderState takes a DeltaTracker up to 26.3 and not in 26.4+. This has both, so the one jar
+	 * implements either (no @Override: only one of them exists in the version being compiled against).
+	 */
+	record Layer(Consumer<GuiGraphicsExtractor> draw) implements HudElement {
+		public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+			draw.accept(g);
+		}
+
+		public void extractRenderState(GuiGraphicsExtractor g) {
+			draw.accept(g);
+		}
 	}
 
 	public static void text(String id, int x, int y, String text, int color, boolean shadow) {

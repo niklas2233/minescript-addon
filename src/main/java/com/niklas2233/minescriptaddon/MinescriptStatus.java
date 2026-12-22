@@ -27,7 +27,7 @@ public class MinescriptStatus implements ClientModInitializer {
 		config = StatusPanel.Config.load(FILE);
 		loadedAt = modified();
 		checkedAt = System.nanoTime();
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("minescriptaddon", "status"), (g, delta) -> draw(g));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("minescriptaddon", "status"), new MinescriptHud.Layer(MinescriptStatus::draw));
 	}
 
 	// --- Bridge API for status.py

@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ScrollableLayout;
 import net.minecraft.client.gui.components.StringWidget;
@@ -18,7 +17,6 @@ import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -30,6 +28,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** /msettings &lt;script&gt;: an editor for a settings.py file. Scripts see saved edits through changed()/reload(). */
@@ -42,7 +41,10 @@ public class MinescriptSettings implements ClientModInitializer {
 	public void onInitializeClient() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 				ClientCommands.literal("msettings").then(ClientCommands.argument("script", StringArgumentType.word())
-						.suggests((c, b) -> SharedSuggestionProvider.suggest(Settings.names(DIR), b))
+						.suggests((c, b) -> {
+							Settings.names(DIR).stream().filter(n -> n.toLowerCase(Locale.ROOT).startsWith(b.getRemainingLowerCase())).forEach(b::suggest);
+							return b.buildFuture();
+						})
 						.executes(c -> open(c.getSource(), StringArgumentType.getString(c, "script"))))));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (pending != null) Compat.setScreen(mc, pending);
@@ -104,8 +106,12 @@ public class MinescriptSettings implements ClientModInitializer {
 			String key = e.key();
 			switch (e.kind()) {
 				case BOOL -> {
-					return CycleButton.onOffBuilder(Boolean.parseBoolean(text.get(key))).displayOnlyValue()
-							.create(0, 0, 160, 20, Component.literal(key), (b, v) -> text.put(key, v.toString()));
+					// Not a CycleButton: its callback type moved in 26.4.
+					return Button.builder(CommonComponents.optionStatus(Boolean.parseBoolean(text.get(key))), b -> {
+						boolean on = !Boolean.parseBoolean(text.get(key));
+						text.put(key, Boolean.toString(on));
+						b.setMessage(CommonComponents.optionStatus(on));
+					}).size(160, 20).createNarration(n -> Component.literal(key + ": ").append(n.get())).build();
 				}
 				case OTHER -> {
 					return new StringWidget(160, 20, Component.literal("(not editable here)"), font);

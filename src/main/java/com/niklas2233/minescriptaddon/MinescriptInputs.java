@@ -89,34 +89,18 @@ public class MinescriptInputs implements ClientModInitializer {
 		};
 	}
 
-	// Mouse button numbers changed in 26.3 (GLFW 0/1/2 -> SDL 1/3/2) and the constants are inlined at compile
-	// time, so they're read at runtime.
-	static final int LEFT = constant("MOUSE_BUTTON_LEFT"), RIGHT = constant("MOUSE_BUTTON_RIGHT"), MIDDLE = constant("MOUSE_BUTTON_MIDDLE");
-	// InputConstants.isKeyDown(Window, int) in 26.1-26.2, isKeyDown(int) in 26.3.
+	// InputConstants.isKeyDown(Window, int) in 26.1-26.2, isKeyDown(int) in 26.3+.
 	static final MethodHandle IS_KEY_DOWN = isKeyDown();
 
 	private static boolean physicallyDown(KeyMapping m) {
 		var mc = Minecraft.getInstance();
 		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(m);
 		if (key.equals(InputConstants.UNKNOWN)) return false;
-		if (key.getType() == InputConstants.Type.MOUSE) {
-			int b = key.getValue();
-			// ponytail: Minecraft only tracks left/right/middle; a script hold on a side-button binding is let go
-			return b == LEFT ? mc.mouseHandler.isLeftPressed() : b == RIGHT ? mc.mouseHandler.isRightPressed()
-					: b == MIDDLE && mc.mouseHandler.isMiddlePressed();
-		}
 		try {
+			if (key.getType() == InputConstants.Type.MOUSE) return Compat.mouseDown(mc, key.getValue());
 			return (boolean) IS_KEY_DOWN.invokeExact(mc.getWindow(), key.getValue());
 		} catch (Throwable e) {
 			return false;
-		}
-	}
-
-	private static int constant(String name) {
-		try {
-			return InputConstants.class.getField(name).getInt(null);
-		} catch (ReflectiveOperationException e) {
-			return -1;
 		}
 	}
 
